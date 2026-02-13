@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عالم يويو الخاص 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@300;500;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --soft-pink: #fff5f7;
+            --romantic-red: #d63031;
+            --deep-red: #8e0e00;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle, var(--soft-pink) 0%, #ffffff 100%); overflow-x: hidden; scroll-behavior: smooth; }
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; opacity: 0.6; }
+
+        /* شاشة القفل */
+        #loader { position: fixed; inset: 0; background: var(--soft-pink); display: flex; align-items: center; justify-content: center; z-index: 5000; }
+        .login-card { background: white; padding: 40px; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.05); text-align: center; width: 90%; max-width: 400px; }
+        .login-card input { width: 100%; padding: 15px; border-radius: 20px; border: 1px solid #eee; margin: 20px 0; text-align: center; font-size: 1.1rem; outline: none; }
+        
+        /* شاشة الانترو */
+        #intro-screen { position: fixed; inset: 0; background: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4999; text-align: center; padding: 20px; }
+        .heart-wrapper { width: 200px; height: 200px; position: relative; animation: beat 1.2s infinite; margin-bottom: 20px; }
+        .heart-svg { fill: var(--romantic-red); filter: drop-shadow(0 0 15px var(--romantic-red)); }
+        .heart-inside { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.7rem; padding: 20px; line-height: 1.4; }
+        
+        .question-box { opacity: 0; transform: translateY(20px); transition: 1s ease; }
+        .question-box.visible { opacity: 1; transform: translateY(0); }
+
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+        
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        /* العداد */
+        .timer-sec { padding: 40px 20px; text-align: center; }
+        .timer-grid { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+        .timer-box { background: white; padding: 15px; border-radius: 25px; min-width: 85px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .timer-box span { display: block; font-size: 2rem; font-weight: 900; color: var(--romantic-red); }
+
+        .hero { min-height: 40vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        .hero h1 { font-size: clamp(2rem, 7vw, 3.5rem); color: var(--deep-red); margin-bottom: 20px; }
+
+        #hidden-cards, #hidden-final-content { display: none; }
+
+        .long-letter { max-width: 950px; margin: 50px auto; padding: 60px 30px; background: rgba(255, 255, 255, 0.95); border-radius: 50px; box-shadow: 0 30px 60px rgba(0,0,0,0.05); text-align: center; line-height: 2.5; font-size: 1.4rem; }
+        .btn-lux { background: var(--romantic-red); color: white; padding: 15px 30px; border-radius: 50px; border: none; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.4s; box-shadow: 0 10px 20px rgba(214,48,49,0.2); }
+        .btn-no { background: #636e72; }
+
+        /* الكروت */
+        .cards-section { padding: 50px 20px; text-align: center; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 40px auto; }
+        .flip-card { height: 200px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 20px; display: flex; align-items: center; justify-content: center; padding: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .flip-card-front { background: linear-gradient(45deg, #fff, #ffeef0); color: var(--romantic-red); font-size: 2rem; }
+        .flip-card-back { background: var(--romantic-red); color: white; transform: rotateY(180deg); font-size: 1.1rem; }
+
+        .surprise-section { padding: 40px 20px; text-align: center; }
+        .big-btn { width: 90%; max-width: 500px; padding: 30px; font-size: 1.5rem; border-radius: 30px; margin: 20px 0; border: 4px dashed var(--romantic-red); background: white; color: var(--romantic-red); font-weight: 900; cursor: pointer; }
+
+        .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 6000; padding: 20px; }
+        .popup-content { background: white; padding: 40px; border-radius: 40px; text-align: center; max-width: 500px; width: 100%; animation: popIn 0.5s; }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        footer { padding: 80px 20px; text-align: center; background: var(--soft-pink); margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <audio id="mySong" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    </audio>
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="loader">
+        <div class="login-card">
+            <h2 style="color: var(--romantic-red);">اهلا يا ست البنات 😁🤌</h2>
+            <p style="color: #666; margin-top: 10px;">اكتبي كلمة السر عشان تشوفي المفاجاة بتاعتي 😉🎁</p>
+            <input type="text" id="passInput" placeholder="اكتبي كلمة السر هنا...">
+            <button class="btn-lux" onclick="unlock()">دخول يا روحي ✨</button>
+        </div>
+    </div>
+
+    <div id="intro-screen">
+        <div class="heart-wrapper">
+            <svg class="heart-svg" viewBox="0 0 32 32"><path d="M16 28.5L14.1 26.8C7.33 20.67 3 16.74 3 12.05C3 8.24 5.99 5.25 9.8 5.25C11.95 5.25 14.01 6.25 15.35 7.81L16 8.58L16.65 7.81C17.99 6.25 20.05 5.25 22.2 5.25C26.01 5.25 29 8.24 29 12.05C29 16.74 24.67 20.67 17.9 26.81L16 28.5Z"/></svg>
+            <div class="heart-inside"><p>بعشقك ي روح قلب حودة 🥹♥️</p></div>
+        </div>
+        
+        <div id="step1" class="question-box visible">
+            <h2 style="color: var(--deep-red); margin-bottom: 10px;">متحمسة ي يويو 😍؟</h2>
+            <div class="btn-group">
+                <button class="btn-lux" onclick="showFinalIntro()">اه متحمسه اويييي ي حودة 😍♥️</button>
+                <button class="btn-lux btn-no" onclick="alert('طب والله ما انا فاتح 😂😂😂👊♥️♥️♥️')">لا مش متحمسه اوي 🙄</button>
+            </div>
+        </div>
+
+        <div id="step2" class="question-box" style="display:none; margin-top: 20px;">
+            <h2 style="color: var(--romantic-red);">طب اضغطي هنا ي روحي 😂 قلبك هيقف 🤭❤️</h2>
+            <button class="btn-lux" style="margin-top:20px;" onclick="goMain()">ادخلي عالم الحب ✨</button>
+        </div>
+    </div>
+
+    <main id="main-content" style="display:none;">
+        <section class="timer-sec">
+            <h2 style="color:var(--deep-red); font-size:1.8rem;">من يوم 6 / 11 / 2025 وحياتي بدأت 😍</h2>
+            <div class="timer-grid">
+                <div class="timer-box"><span id="m_val">0</span>شهور</div>
+                <div class="timer-box"><span id="d_val">7</span>أيام</div>
+                <div class="timer-box"><span id="h_val">0</span>ساعات</div>
+                <div class="timer-box"><span id="min_val">0</span>دقائق</div>
+                <div class="timer-box"><span id="s_val">0</span>ثواني</div>
+            </div>
+            <p style="font-weight:bold; color:var(--romantic-red);">حودة + يويو = قصة حب ملهاش نهاية 🤭♥️♥️</p>
+        </section>
+
+        <section class="hero" id="heroSec">
+            <h1>يويو … يا أجمل حاجة حصلت في حياة حودة 😍</h1>
+            <h2 style="font-size:2.5rem; color:var(--romantic-red); margin:15px 0;">بحبك ❤️</h2>
+            <button class="btn-lux" id="revealBtn" onclick="revealCards()">اضغطي هنا يا كتكوته 🥰</button>
+        </section>
+
+        <div id="hidden-cards">
+            <section class="cards-section" id="cardsSection">
+                <h2 style="color:var(--deep-red); margin-bottom:20px;">كروت حب ليكي مخصوص 💌</h2>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">🌸</div><div class="flip-card-back">يويو… أنا بعشقك أكتر من أي كلام يتوصف🥹♥️</div></div></div>
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">✨</div><div class="flip-card-back">أنا كل يوم بسمع صوتك بكون مبسووووط أويييييي 🌚</div></div></div>
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">💖</div><div class="flip-card-back">يا روحي وجودك جنبي بالدنيا كلها 🤭</div></div></div>
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">🧸</div><div class="flip-card-back">يا قلبي انتي اختصار السعادة😁</div></div></div>
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">👑</div><div class="flip-card-back">حياتي بقت أجمل بيكي😍</div></div></div>
+                    <div class="flip-card" onclick="flip(this)"><div class="flip-card-inner"><div class="flip-card-front">🌹</div><div class="flip-card-back">أنا مش بس بحبك… أنا بعشقك بل بدمنك 🥹♥️</div></div></div>
+                </div>
+                <div id="nextBtnDiv" style="margin-top: 50px;">
+                    <p style="color:var(--romantic-red); font-weight:bold; margin-bottom: 10px;">اضغطي هنا ي روحي 🤭</p>
+                    <button class="btn-lux" onclick="revealEverything()">يلا بينا ندخل علي التقيل بقا 😂🤌</button>
+                </div>
+            </section>
+        </div>
+
+        <div id="hidden-final-content">
+            <section class="long-letter" id="letter">
+                <h2 style="color:var(--romantic-red); margin-bottom:40px;">هنا بقي ي روحي هعترفلك ب كلام جاي من قلبي 🌚♥️</h2>
+                يويو… يا قلبي… يا كل حياتي… 💖 <br><br>
+                من أول يوم عرفتك فيه، وأنا حاسس إن قلبي اكتشف معنى جديد للحياة… معنى كان ناقصني طول الوقت… وده انتي اللي كمّلتيه بجد ي روح قلبي 🤭♥️♥️ <br><br>
+                يويو… يا روحي… كل ثانية بتمر وأنا جنبك بحس إن فرحان ومبسوط اوييييييييي اني معاكي واني اخترت الشخص الصح 🌚🤭♥️♥️ <br><br>
+                ضحكتك… صوتك… ابتسامتك… لما بتناديني "حودة" بحس إن الدنيا كلها اتجمعت في كلمة واحدة، كلمة صغيرة… بس معناها أكبر من الكون كله 😁♥️♥️♥️♥️ <br><br>
+                بحب كل حاجة فيك… كل تفاصيلك الصغيرة والكبيرة..... 🤭 <br>
+                لما تفرحي بحس إن ضحكتك هي الشمس اللي بتنور حياتي 😍 <br>
+                لما بتسكتّي وتتأملي… بحس بالسلام, بحس بالسكينة، بحس إني أخيرًا في المكان الصح ولأول مره أعمل حاجه صح في حياتي أصلا 😂♥️♥️ <br><br>
+                يويو… يا حياتي… أنا مش بحبك بالكلام بس… أنا بحبك بكل ثانية في قلبي، بكل نبضة، بكل حلم بعيشه…😘 <br>
+                بحس إنك سبب وجودي… سبب ضحكتي… سبب أي حاجة حلوة حصلتلي أو هتحصللي 🥹♥️♥️ <br>
+                كل ثانية بتمر، حبي ليكي بيكبر… وكل يوم بحس إني محظوظ أكتر إنك في حياتي 🤭🥰♥️♥️ <br><br>
+                أوعدك يا روح قلبي… إني أكون سندك قبل ما أكون فرحتك، أكون أمانك قبل ما أكون ضحكتك، أكون جنبك قبل ما أكون نفسي 🥹 <br>
+                كل مرة تسمعيني أقولك "بحبك"، حسي بيه يكون حقيقي… حقيقي زي الشمس بتنور النهار، زي القمر بيضوي الليل، زي النجوم كلها بتلمع فوقنا ✨ <br><br>
+                يويو… يا كتكوته… لو رجع بيا الزمن ألف مرة… كل مرة هختارك والله 🤭 <br>
+                لو الدنيا اتقلبت… أنا هفضل أحبك بل أعشقك 😍 <br>
+                لو سألتيني قد إيه بحبك… هقولك: قد عدد نبضات قلبي… ومش هتخلص أبدًا 😁 <br><br>
+                أنتِ مش بس حبيبتي… أنتِ دنيتي، حلمي، مستقبلي… كل حاجة حلوة حصلتلي وكل اللي هيحصل بعد كده. <br>
+                كل لحظة معاك… كل كلمة منك… كل ضحكة منك… بتحسسني إني عايش في حلم جميل جدًا مش عايز أصحى منه. <br><br>
+                بحبك… بحبك… بحبك… بحبكككككك <br>
+                بحبك أكتر من أي كلام في الدنيا، أكتر من كل مشاعرها، أكتر من أي حاجة ممكن تتوصف أو تتكتب… <br>
+                انتِ يويو… انتِ كل اللي نفسي أعيشه طول حياتي 💌💖 <br><br>
+                <span style="color: #b8860b; font-weight: bold; font-size:2rem;">وأختم ب اني اقولك بعشقك بإدمان 🥹♥️♥️♥️♥️♥️</span>
+                <br><br>
+                <h3 style="color:var(--romantic-red); font-size:2.2rem; margin-top:30px;">كل فلانتين واحنا سوا ي نن عيني ♥️🙈😍</h3>
+            </section>
+
+            <section class="surprise-section">
+                <p style="color:var(--romantic-red); font-weight:bold;">اضغطي ي روحي 🤭</p>
+                <button class="big-btn" onclick="openPopup('surprise1')">ماتفتحيش المفاجأة غير لما تبتسمي 😁</button>
+                <br><br>
+                <p style="color:var(--romantic-red); font-weight:bold;">اضغطي ي روحي 🤭</p>
+                <button class="big-btn" onclick="openPopup('surprise2')">فيه سر ليكي ي يويووو 🤭</button>
+            </section>
+
+            <footer>
+                <p style="font-size:1.4rem; color:var(--deep-red); margin-bottom:20px; font-weight:bold;">يويو… دي مش صفحة ويب… دي حتة من قلبي معمولة مخصوص عشانك ♥️</p>
+                <h2 style="color:var(--romantic-red);">حودة بيعشقك💖</h2>
+                <p style="font-size:1.5rem; color:#555; margin-top:20px;">ويارب اكون عرفت افرحك ي روحي 😁🙈♥️</p>
+                <div style="margin-top: 30px;">
+                    <h1 style="color: var(--romantic-red); font-size: 2.5rem;">وختاماااااا 😍</h1>
+                    <h1 style="color: var(--deep-red); font-size: 3rem; margin-top: 10px;">بحبك أوييييييييييييييييييي 🥹♥️♥️</h1>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <div id="surprise1" class="popup-overlay"><div class="popup-content"><p style="font-weight:bold; font-size:1.2rem;">يويو يا روحي… وعد مني ليكي إني أفضل جنبك دايمًا، وأكون أمانك وضحكتك وسندك… بعشقك يا كتكوته 🤭♥️</p><button class="btn-lux" onclick="closePopup('surprise1')">اقفلي يا قلبي 💞</button></div></div>
+    <div id="surprise2" class="popup-overlay"><div class="popup-content"><h2>السر.....</h2><p style="font-size:1.4rem; font-weight:bold;">حودة واقع في حبك رسمي ومفيش رجوع 🥹♥️♥️♥️</p><button class="btn-lux" onclick="closePopup('surprise2')">حطي سري في بير واقفلي ي روحي🌚</button></div></div>
+
+    <script>
+        function unlock() {
+            if(document.getElementById('passInput').value === "بعشقك ي يويو") {
+                document.getElementById('mySong').play();
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('intro-screen').style.display = 'flex';
+            } else { alert("غلط يا كتكوته 😉"); }
+        }
+
+        function showFinalIntro() {
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            setTimeout(() => { document.getElementById('step2').classList.add('visible'); }, 100);
+        }
+
+        function goMain() { 
+            document.getElementById('intro-screen').style.display = 'none'; 
+            document.getElementById('main-content').style.display = 'block'; 
+            startTimer(); 
+            window.scrollTo(0,0);
+        }
+
+        function revealCards() { 
+            document.getElementById('hidden-cards').style.display = 'block'; 
+            document.getElementById('revealBtn').style.display = 'none';
+            confetti({ particleCount: 150, origin: { y: 0.6 } });
+            document.getElementById('cardsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function revealEverything() { 
+            document.getElementById('hidden-final-content').style.display = 'block'; 
+            document.getElementById('nextBtnDiv').style.display = 'none';
+            confetti({ particleCount: 200, origin: { y: 0.8 } });
+            document.getElementById('letter').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openPopup(id) { document.getElementById(id).style.display = 'flex'; confetti(); }
+        function closePopup(id) { document.getElementById(id).style.display = 'none'; }
+        function flip(card) { card.classList.toggle('flipped'); }
+
+        function startTimer() {
+            const start = new Date("2025-11-06T00:00:00");
+            setInterval(() => {
+                const now = new Date();
+                let diff = now - start;
+                document.getElementById('m_val').innerText = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+                document.getElementById('d_val').innerText = Math.floor((diff / (1000 * 60 * 60 * 24)) % 30);
+                document.getElementById('h_val').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById('min_val').innerText = Math.floor((diff / (1000 * 60)) % 60);
+                document.getElementById('s_val').innerText = Math.floor((diff / 1000) % 60);
+            }, 1000);
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let pts = [];
+        class P { constructor() { this.x = Math.random()*canvas.width; this.y = canvas.height+20; this.s = Math.random()*12+8; this.v = Math.random()*0.6+0.3; this.e = Math.random()>0.5?'🌸':'💗'; this.op = Math.random()*0.3 + 0.1; } draw() { ctx.globalAlpha = this.op; ctx.font = this.s+"px serif"; ctx.fillText(this.e, this.x, this.y); } update() { this.y -= this.v; } }
+        function anim() { ctx.clearRect(0,0,canvas.width,canvas.height); if(pts.length<15) pts.push(new P()); pts.forEach((p,i) => { p.update(); p.draw(); if(p.y<-20) pts.splice(i,1); }); requestAnimationFrame(anim); }
+        anim();
+    </script>
+</body>
+</html>
